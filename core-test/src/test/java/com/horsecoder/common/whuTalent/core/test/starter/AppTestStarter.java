@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.ServerSocket;
+import java.io.Reader;
 import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -68,8 +69,13 @@ public class AppTestStarter {
             ScriptRunner runner = new ScriptRunner(connection);
             runner.setErrorLogWriter(null);
             runner.setLogWriter(null);
-            runner.runScript(Resources.getResourceAsReader(ARTIFACT_ID + ".sql"));
-            runner.runScript(Resources.getResourceAsReader(ARTIFACT_ID + "_test.sql"));
+            for (String script : Arrays.asList(ARTIFACT_ID + ".sql", ARTIFACT_ID + "_test.sql")) {
+                if (AppTestStarter.class.getClassLoader().getResource(script) != null) {
+                    try (Reader reader = Resources.getResourceAsReader(script)) {
+                        runner.runScript(reader);
+                    }
+                }
+            }
         }
     }
 
